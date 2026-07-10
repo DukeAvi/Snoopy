@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	// from md src
+	// Read Markdown source
 	content, err := os.ReadFile("content/index.md")
 	if err != nil {
 		panic(err)
@@ -19,11 +19,16 @@ func main() {
 	extensions := parser.CommonExtensions | parser.AutoHeadingIDs
 	mdParser := parser.NewWithExtensions(extensions)
 
-	// md -> HTML
+	// md -> html
 	html := markdown.ToHTML(content, mdParser, nil)
 
-	// Load HTML template
 	tmpl, err := template.ParseFiles("templates/default.html")
+	if err != nil {
+		panic(err)
+	}
+
+	// Make sure the output directory exists.
+	err = os.MkdirAll("output", 0755)
 	if err != nil {
 		panic(err)
 	}
@@ -35,7 +40,7 @@ func main() {
 	}
 	defer out.Close()
 
-	// html -> template(html)
+	// HTML -> template (HTML)
 	err = tmpl.Execute(out, struct {
 		Content template.HTML
 	}{
