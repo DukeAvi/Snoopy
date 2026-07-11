@@ -1,33 +1,65 @@
 # Snoopy
 
-My tiny SSG written in Go.
+A small static site generator in Go. Markdown goes in, HTML comes out. No build
+pipeline circus required.
 
-v0 : The one trick pony
+## What works today
 
-  Markdown → HTML → static file
+- Markdown rendering, including tables, fenced code, and heading IDs.
+- An HTML template powered by Go's `html/template`.
+- Static output you can host anywhere that serves files.
 
-## Stage 0
+The first version builds one page using fixed paths. This repository is the
+starting point for a reusable generator, with the interesting bits still ahead.
 
-### What exists?
+## Requirements
 
-- Markdown parsing
-- Barebones HTML template
-- Static output
-- Hardcoded input, template, and output paths
+- Go 1.26.1 or newer.
 
-### Run this by:
+## Quick start
 
-    go run .
+```sh
+git clone https://github.com/DukeAvi/snoopy.git
+cd snoopy
+mkdir -p content
+printf '# Hello, internet\n\nA tiny site with big plans.\n' > content/index.md
+go run .
+```
 
-## What you need
+Open `output/index.html` in a browser. Go downloads the Markdown dependency on
+the first run. Your local `content/` and generated `output/` stay out of Git.
 
-## What you need
+## Project layout
 
-- Go
-- `content/index.md`
-- `templates/default.html`
+```text
+main.go                 Markdown-to-HTML build
+templates/default.html  Page wrapper
+content/index.md        Your local Markdown (ignored)
+output/index.html       Generated page (ignored)
+```
 
-Then:
+## Templates
 
-    go mod tidy
-    go run .
+Edit `templates/default.html` to change the page wrapper. `{{.Content}}` contains
+the rendered Markdown. Content is trusted author input: embedded HTML is
+preserved, so only build Markdown you control.
+
+## Development
+
+```sh
+go fmt ./...
+go vet ./...
+go test ./...
+```
+
+## Next up
+
+- Configurable paths and helpful errors.
+- Multiple pages and reusable site settings.
+- Static assets, a starter project, and a local preview server.
+- A default layout with a little more personality.
+
+## Contributing
+
+Small, focused changes are welcome. Open an issue for a larger idea so we can
+talk through how it fits before adding another moving part.
