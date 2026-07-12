@@ -9,8 +9,8 @@ pipeline circus required.
 - An HTML template powered by Go's `html/template`.
 - Static output you can host anywhere that serves files.
 
-The first version builds one page using fixed paths. This repository is the
-starting point for a reusable generator, with the interesting bits still ahead.
+The first version builds one page. Paths are configurable, and failed builds
+report an error without a stack trace. The interesting bits are still ahead.
 
 ## Requirements
 
@@ -28,6 +28,20 @@ go run .
 
 Open `output/index.html` in a browser. Go downloads the Markdown dependency on
 the first run. Your local `content/` and generated `output/` stay out of Git.
+
+## Usage
+
+`go run .` and `go run . build` both build the site. To use another directory:
+
+```sh
+go run . build -root ../my-site
+go run . build -content notes -template templates/default.html -output public
+go run . help
+go run . build -help
+```
+
+Paths are relative to `-root` (the current directory by default); absolute paths
+also work. Keep output separate from your content and templates.
 
 ## Project layout
 
@@ -54,7 +68,6 @@ go test ./...
 
 ## Next up
 
-- Configurable paths and helpful errors.
 - Multiple pages and reusable site settings.
 - Static assets, a starter project, and a local preview server.
 - A default layout with a little more personality.

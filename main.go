@@ -6,9 +6,8 @@ import (
 )
 
 func main() {
-	if err := build(defaultOptions()); err != nil {
+	if err := run(os.Args[1:], os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintln(os.Stderr, "snoopy:", err)
 		os.Exit(1)
 	}
-	fmt.Println("Built output/index.html")
 }
