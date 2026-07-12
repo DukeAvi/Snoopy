@@ -6,9 +6,6 @@ import (
 	"html/template"
 	"os"
 	"path/filepath"
-
-	"github.com/gomarkdown/markdown"
-	"github.com/gomarkdown/markdown/parser"
 )
 
 type buildOptions struct {
@@ -26,32 +23,44 @@ func defaultOptions() buildOptions {
 }
 
 func build(opts buildOptions) error {
-	source := filepath.Join(opts.ContentDir, "index.md")
-	content, err := os.ReadFile(source)
+	if err := validatePaths(opts); err != nil {
+		return err
+	}
+	pages, err := readPages(opts.ContentDir)
 	if err != nil {
-		return fmt.Errorf("read content %s: %w", source, err)
+		return err
 	}
 	tmpl, err := template.ParseFiles(opts.TemplatePath)
 	if err != nil {
 		return fmt.Errorf("load template: %w", err)
 	}
 
-	mdParser := parser.NewWithExtensions(parser.CommonExtensions | parser.AutoHeadingIDs)
-	page := struct{ Content template.HTML }{
-		// Markdown belongs to the site's author, so embedded HTML is allowed.
-		Content: template.HTML(markdown.ToHTML(content, mdParser, nil)),
+	var links []pageLink
+	for _, p := range pages {
+		links = append(links, pageLink{Title: p.Title, URL: p.URL})
 	}
-
-	// Finish rendering before touching an existing page.
-	var rendered bytes.Buffer
-	if err := tmpl.Execute(&rendered, page); err != nil {
-		return fmt.Errorf("render page: %w", err)
+	type renderedPage struct {
+		path string
+		html []byte
 	}
-	if err := os.MkdirAll(opts.OutputDir, 0755); err != nil {
-		return fmt.Errorf("create output directory: %w", err)
+	var rendered []renderedPage
+	// A broken page should not leave the rest of the site half-written.
+	for _, p := range pages {
+		p.Pages = links
+		var buf bytes.Buffer
+		if err := tmpl.Execute(&buf, p); err != nil {
+			return fmt.Errorf("render page %s: %w", p.URL, err)
+		}
+		rendered = append(rendered, renderedPage{path: p.URL, html: buf.Bytes()})
 	}
-	if err := os.WriteFile(filepath.Join(opts.OutputDir, "index.html"), rendered.Bytes(), 0644); err != nil {
-		return fmt.Errorf("write page: %w", err)
+	for _, p := range rendered {
+		path := filepath.Join(opts.OutputDir, filepath.FromSlash(p.path))
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			return fmt.Errorf("create output directory: %w", err)
+		}
+		if err := os.WriteFile(path, p.html, 0644); err != nil {
+			return fmt.Errorf("write page %s: %w", p.path, err)
+		}
 	}
 	return nil
 }

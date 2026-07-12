@@ -8,9 +8,9 @@ pipeline circus required.
 - Markdown rendering, including tables, fenced code, and heading IDs.
 - An HTML template powered by Go's `html/template`.
 - Static output you can host anywhere that serves files.
+- Nested Markdown pages, navigation data, and local `.md` links rewritten to `.html`.
 
-The first version builds one page. Paths are configurable, and failed builds
-report an error without a stack trace. The interesting bits are still ahead.
+Paths are configurable, and failed builds report an error without a stack trace.
 
 ## Requirements
 
@@ -54,9 +54,23 @@ output/index.html       Generated page (ignored)
 
 ## Templates
 
-Edit `templates/default.html` to change the page wrapper. `{{.Content}}` contains
-the rendered Markdown. Content is trusted author input: embedded HTML is
-preserved, so only build Markdown you control.
+Every `.md` file under `content/` becomes an `.html` file at the same relative
+path: `content/notes/hello.md` becomes `output/notes/hello.html`. Hidden files and
+directories are skipped. Non-Markdown files are ignored; symlinks are rejected.
+
+Edit `templates/default.html` to change the page wrapper:
+
+| Field | Meaning |
+| --- | --- |
+| `.Title` | First H1, falling back to the filename |
+| `.Content` | Rendered Markdown |
+| `.URL` | Page path from the site root, e.g. `notes/hello.html` |
+| `.Root` | Relative prefix back to the root, e.g. `../` |
+| `.Pages` | All pages in path order, each with `.Title` and `.URL` |
+
+Use `{{$.Root}}{{.URL}}` inside a loop over `.Pages` for nested-page navigation.
+Content is trusted author input: embedded HTML is preserved, so only build
+Markdown you control.
 
 ## Development
 
@@ -68,7 +82,7 @@ go test ./...
 
 ## Next up
 
-- Multiple pages and reusable site settings.
+- Reusable site settings.
 - Static assets, a starter project, and a local preview server.
 - A default layout with a little more personality.
 
