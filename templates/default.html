@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{.Site.Language}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Snoopy</title>
+    <meta name="description" content="{{.Site.Description}}">
+    <title>{{.Title}}{{if ne .Title .Site.Title}} · {{.Site.Title}}{{end}}</title>
+    {{if .CanonicalURL}}<link rel="canonical" href="{{.CanonicalURL}}">{{end}}
 </head>
 <body>
     {{.Content}}

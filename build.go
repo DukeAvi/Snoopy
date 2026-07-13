@@ -9,9 +9,11 @@ import (
 )
 
 type buildOptions struct {
-	ContentDir   string
-	TemplatePath string
-	OutputDir    string
+	ContentDir    string
+	TemplatePath  string
+	OutputDir     string
+	ConfigPath    string
+	RequireConfig bool
 }
 
 func defaultOptions() buildOptions {
@@ -19,11 +21,16 @@ func defaultOptions() buildOptions {
 		ContentDir:   "content",
 		TemplatePath: "templates/default.html",
 		OutputDir:    "output",
+		ConfigPath:   "snoopy.json",
 	}
 }
 
 func build(opts buildOptions) error {
 	if err := validatePaths(opts); err != nil {
+		return err
+	}
+	site, err := loadSite(opts.ConfigPath, opts.RequireConfig)
+	if err != nil {
 		return err
 	}
 	pages, err := readPages(opts.ContentDir)
@@ -47,6 +54,8 @@ func build(opts buildOptions) error {
 	// A broken page should not leave the rest of the site half-written.
 	for _, p := range pages {
 		p.Pages = links
+		p.Site = site
+		p.CanonicalURL = canonicalURL(site.BaseURL, p.URL)
 		var buf bytes.Buffer
 		if err := tmpl.Execute(&buf, p); err != nil {
 			return fmt.Errorf("render page %s: %w", p.URL, err)

@@ -16,11 +16,13 @@ import (
 )
 
 type page struct {
-	Title   string
-	URL     string
-	Root    string
-	Content template.HTML
-	Pages   []pageLink
+	Title        string
+	URL          string
+	Root         string
+	Content      template.HTML
+	Pages        []pageLink
+	Site         siteConfig
+	CanonicalURL string
 }
 
 type pageLink struct {

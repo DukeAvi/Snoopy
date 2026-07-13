@@ -9,6 +9,7 @@ pipeline circus required.
 - An HTML template powered by Go's `html/template`.
 - Static output you can host anywhere that serves files.
 - Nested Markdown pages, navigation data, and local `.md` links rewritten to `.html`.
+- Site metadata and optional canonical URLs from a small JSON file.
 
 Paths are configurable, and failed builds report an error without a stack trace.
 
@@ -47,12 +48,32 @@ also work. Keep output separate from your content and templates.
 
 ```text
 main.go                 Markdown-to-HTML build
+snoopy.json             Site settings
 templates/default.html  Page wrapper
 content/index.md        Your local Markdown (ignored)
 output/index.html       Generated page (ignored)
 ```
 
-## Templates
+## Site settings
+
+Edit `snoopy.json` (or choose a file with `-config`):
+
+```json
+{
+  "title": "My notebook",
+  "description": "Things I make and things I learn.",
+  "author": "Your name",
+  "language": "en",
+  "base_url": "https://example.com/blog"
+}
+```
+
+The default config file is optional. An explicitly supplied `-config` must exist.
+Unknown fields are errors, so a typo does not silently become a new setting.
+Leave `base_url` empty for local use; set it to your published site URL (including
+any subdirectory) to add canonical links.
+
+## Content and templates
 
 Every `.md` file under `content/` becomes an `.html` file at the same relative
 path: `content/notes/hello.md` becomes `output/notes/hello.html`. Hidden files and
@@ -67,6 +88,8 @@ Edit `templates/default.html` to change the page wrapper:
 | `.URL` | Page path from the site root, e.g. `notes/hello.html` |
 | `.Root` | Relative prefix back to the root, e.g. `../` |
 | `.Pages` | All pages in path order, each with `.Title` and `.URL` |
+| `.Site` | Site settings, e.g. `.Site.Title` and `.Site.Author` |
+| `.CanonicalURL` | Published page URL, empty without `base_url` |
 
 Use `{{$.Root}}{{.URL}}` inside a loop over `.Pages` for nested-page navigation.
 Content is trusted author input: embedded HTML is preserved, so only build
@@ -82,7 +105,6 @@ go test ./...
 
 ## Next up
 
-- Reusable site settings.
 - Static assets, a starter project, and a local preview server.
 - A default layout with a little more personality.
 
