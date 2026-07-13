@@ -10,6 +10,7 @@ pipeline circus required.
 - Static output you can host anywhere that serves files.
 - Nested Markdown pages, navigation data, and local `.md` links rewritten to `.html`.
 - Site metadata and optional canonical URLs from a small JSON file.
+- Static assets and fresh output on every successful rebuild.
 
 Paths are configurable, and failed builds report an error without a stack trace.
 
@@ -52,6 +53,7 @@ snoopy.json             Site settings
 templates/default.html  Page wrapper
 content/index.md        Your local Markdown (ignored)
 output/index.html       Generated page (ignored)
+assets/                 CSS, images, and other static files
 ```
 
 ## Site settings
@@ -95,6 +97,19 @@ Use `{{$.Root}}{{.URL}}` inside a loop over `.Pages` for nested-page navigation.
 Content is trusted author input: embedded HTML is preserved, so only build
 Markdown you control.
 
+## Assets and output
+
+Files in `assets/` are copied to `output/assets/`; nested directories are kept.
+Use `{{.Root}}assets/site.css` in templates to reach an asset from any page.
+Choose another source folder with `-assets`. Hidden files are skipped and
+symlinks are rejected.
+
+Successful builds replace the output directory, so deleted pages disappear too.
+A failed render or asset copy keeps the last good build. Snoopy only replaces
+an empty directory or one carrying its `.snoopy-output` marker. If an older
+version generated an unmarked directory, choose a fresh `-output` path first.
+Keep source files out of output: it belongs to the generator.
+
 ## Development
 
 ```sh
@@ -105,7 +120,7 @@ go test ./...
 
 ## Next up
 
-- Static assets, a starter project, and a local preview server.
+- A starter project and a local preview server.
 - A default layout with a little more personality.
 
 ## Contributing

@@ -48,6 +48,9 @@ func readPages(dir string) ([]page, error) {
 		if entry.IsDir() || !strings.EqualFold(filepath.Ext(path), ".md") {
 			return nil
 		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("content is not a regular file: %s", path)
+		}
 		source, err := os.ReadFile(path)
 		if err != nil {
 			return err

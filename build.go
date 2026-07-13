@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"html/template"
-	"os"
-	"path/filepath"
 )
 
 type buildOptions struct {
@@ -14,6 +12,7 @@ type buildOptions struct {
 	OutputDir     string
 	ConfigPath    string
 	RequireConfig bool
+	AssetsDir     string
 }
 
 func defaultOptions() buildOptions {
@@ -22,6 +21,7 @@ func defaultOptions() buildOptions {
 		TemplatePath: "templates/default.html",
 		OutputDir:    "output",
 		ConfigPath:   "snoopy.json",
+		AssetsDir:    "assets",
 	}
 }
 
@@ -46,10 +46,6 @@ func build(opts buildOptions) error {
 	for _, p := range pages {
 		links = append(links, pageLink{Title: p.Title, URL: p.URL})
 	}
-	type renderedPage struct {
-		path string
-		html []byte
-	}
 	var rendered []renderedPage
 	// A broken page should not leave the rest of the site half-written.
 	for _, p := range pages {
@@ -62,14 +58,5 @@ func build(opts buildOptions) error {
 		}
 		rendered = append(rendered, renderedPage{path: p.URL, html: buf.Bytes()})
 	}
-	for _, p := range rendered {
-		path := filepath.Join(opts.OutputDir, filepath.FromSlash(p.path))
-		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-			return fmt.Errorf("create output directory: %w", err)
-		}
-		if err := os.WriteFile(path, p.html, 0644); err != nil {
-			return fmt.Errorf("write page %s: %w", p.path, err)
-		}
-	}
-	return nil
+	return writeOutput(opts, rendered)
 }

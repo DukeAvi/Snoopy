@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -45,6 +46,7 @@ func parseBuildOptions(args []string, stderr io.Writer) (buildOptions, error) {
 	flags.StringVar(&opts.TemplatePath, "template", opts.TemplatePath, "HTML template, relative to root")
 	flags.StringVar(&opts.OutputDir, "output", opts.OutputDir, "output directory, relative to root")
 	flags.StringVar(&opts.ConfigPath, "config", opts.ConfigPath, "site JSON, relative to root (optional by default)")
+	flags.StringVar(&opts.AssetsDir, "assets", opts.AssetsDir, "static files, copied to output/assets")
 	if err := flags.Parse(args); err != nil {
 		return opts, err
 	}
@@ -55,6 +57,7 @@ func parseBuildOptions(args []string, stderr io.Writer) (buildOptions, error) {
 	opts.TemplatePath = sitePath(*root, opts.TemplatePath)
 	opts.OutputDir = sitePath(*root, opts.OutputDir)
 	opts.ConfigPath = sitePath(*root, opts.ConfigPath)
+	opts.AssetsDir = sitePath(*root, opts.AssetsDir)
 	flags.Visit(func(f *flag.Flag) {
 		if f.Name == "config" {
 			opts.RequireConfig = true
@@ -71,21 +74,43 @@ func sitePath(root, path string) string {
 }
 
 func validatePaths(opts buildOptions) error {
-	for _, source := range []string{opts.ContentDir, opts.TemplatePath, opts.ConfigPath} {
+	output, err := resolvedPath(opts.OutputDir)
+	if err != nil {
+		return err
+	}
+	for _, source := range []string{opts.ContentDir, opts.TemplatePath, opts.ConfigPath, opts.AssetsDir} {
 		if source == "" {
 			continue
 		}
-		if pathsOverlap(opts.OutputDir, source) {
+		path, err := resolvedPath(source)
+		if err != nil {
+			return err
+		}
+		if inside(output, path) || inside(path, output) {
 			return fmt.Errorf("output directory must be separate from source files")
 		}
 	}
 	return nil
 }
 
-func pathsOverlap(a, b string) bool {
-	a, _ = filepath.Abs(a)
-	b, _ = filepath.Abs(b)
-	return inside(a, b) || inside(b, a)
+// Follow existing parents too, so a symlink cannot sneak output into content.
+func resolvedPath(path string) (string, error) {
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return "", err
+	}
+	resolved, err := filepath.EvalSymlinks(abs)
+	if err == nil {
+		return resolved, nil
+	}
+	if !errors.Is(err, os.ErrNotExist) {
+		return "", err
+	}
+	parent, err := resolvedPath(filepath.Dir(abs))
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(parent, filepath.Base(abs)), nil
 }
 
 func inside(parent, child string) bool {

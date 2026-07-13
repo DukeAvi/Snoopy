@@ -1,5 +1,7 @@
 # Build output
 /output/
+/public/
+/.snoopy-build-*
 
 # Local content
 /content/
@@ -11,6 +13,8 @@
 *.dll
 *.so
 *.dylib
+/snoopy
+/coverage.out
 
 # IDE/editor
 .idea/
