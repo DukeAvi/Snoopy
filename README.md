@@ -11,6 +11,7 @@ pipeline circus required.
 - Nested Markdown pages, navigation data, and local `.md` links rewritten to `.html`.
 - Site metadata and optional canonical URLs from a small JSON file.
 - Static assets and fresh output on every successful rebuild.
+- An embedded starter site that also works from an installed binary.
 
 Paths are configurable, and failed builds report an error without a stack trace.
 
@@ -23,13 +24,24 @@ Paths are configurable, and failed builds report an error without a stack trace.
 ```sh
 git clone https://github.com/DukeAvi/snoopy.git
 cd snoopy
-mkdir -p content
-printf '# Hello, internet\n\nA tiny site with big plans.\n' > content/index.md
-go run .
+go run . init my-site
+go run . build -root my-site
 ```
 
-Open `output/index.html` in a browser. Go downloads the Markdown dependency on
-the first run. Your local `content/` and generated `output/` stay out of Git.
+Open `my-site/output/index.html` in a browser. Go downloads the Markdown dependency
+on the first run. The local `my-site/` sandbox stays out of Git.
+
+To install the command from this checkout:
+
+```sh
+go install .
+snoopy init my-site
+snoopy build -root my-site
+```
+
+Make sure Go's binary directory (`go env GOPATH`, plus `/bin`) is on your `PATH`.
+`init` accepts a new or empty directory and refuses to overwrite an existing site.
+Its content, config, template, and assets are embedded in the binary.
 
 ## Usage
 
@@ -51,6 +63,7 @@ also work. Keep output separate from your content and templates.
 main.go                 Markdown-to-HTML build
 snoopy.json             Site settings
 templates/default.html  Page wrapper
+starter/content/        Starter Markdown, embedded for init
 content/index.md        Your local Markdown (ignored)
 output/index.html       Generated page (ignored)
 assets/                 CSS, images, and other static files
@@ -120,7 +133,7 @@ go test ./...
 
 ## Next up
 
-- A starter project and a local preview server.
+- A local preview server.
 - A default layout with a little more personality.
 
 ## Contributing

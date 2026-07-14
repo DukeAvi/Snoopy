@@ -17,7 +17,24 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 	switch command {
 	case "help":
-		fmt.Fprintln(stdout, "Usage: snoopy [build] [flags]\nRun snoopy build -help for options.")
+		fmt.Fprintln(stdout, "Usage: snoopy [build] [flags]\n       snoopy init <directory>\nRun snoopy build -help for options.")
+		return nil
+	case "init":
+		flags := flag.NewFlagSet("init", flag.ContinueOnError)
+		flags.SetOutput(stderr)
+		if err := flags.Parse(args); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				return nil
+			}
+			return err
+		}
+		if flags.NArg() != 1 {
+			return fmt.Errorf("usage: snoopy init <directory>")
+		}
+		if err := initSite(flags.Arg(0)); err != nil {
+			return err
+		}
+		fmt.Fprintf(stdout, "Created %s. Next: snoopy build -root %s\n", flags.Arg(0), flags.Arg(0))
 		return nil
 	case "build":
 	default:

@@ -1,6 +1,7 @@
 # Build output
 /output/
 /public/
+/my-site/
 /.snoopy-build-*
 
 # Local content

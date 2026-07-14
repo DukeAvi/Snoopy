@@ -6,6 +6,7 @@
     <meta name="description" content="{{.Site.Description}}">
     <title>{{.Title}}{{if ne .Title .Site.Title}} · {{.Site.Title}}{{end}}</title>
     {{if .CanonicalURL}}<link rel="canonical" href="{{.CanonicalURL}}">{{end}}
+    <link rel="stylesheet" href="{{.Root}}assets/site.css">
 </head>
 <body>
     {{.Content}}
