@@ -95,8 +95,15 @@ func copyAssets(source, destination string) error {
 	if source == "" {
 		return nil
 	}
-	if _, err := os.Lstat(source); errors.Is(err, os.ErrNotExist) {
+	info, err := os.Lstat(source)
+	if errors.Is(err, os.ErrNotExist) {
 		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("assets must be a directory, not a file or symlink")
 	}
 	return filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {

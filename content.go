@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	stdhtml "html"
 	"html/template"
 	"io/fs"
 	"net/url"
@@ -23,6 +24,7 @@ type page struct {
 	Pages        []pageLink
 	Site         siteConfig
 	CanonicalURL string
+	path         string
 }
 
 type pageLink struct {
@@ -31,8 +33,15 @@ type pageLink struct {
 }
 
 func readPages(dir string) ([]page, error) {
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return nil, fmt.Errorf("read content: %w", err)
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("content must be a directory, not a file or symlink")
+	}
 	var pages []page
-	err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+	err = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -73,7 +82,7 @@ func readPages(dir string) ([]page, error) {
 
 func markdownPage(path string, source []byte) page {
 	output := strings.TrimSuffix(filepath.ToSlash(path), filepath.Ext(path)) + ".html"
-	p := page{URL: output, Root: strings.Repeat("../", strings.Count(output, "/"))}
+	p := page{URL: (&url.URL{Path: output}).String(), path: output, Root: strings.Repeat("../", strings.Count(output, "/"))}
 	mdParser := parser.NewWithExtensions(parser.CommonExtensions | parser.AutoHeadingIDs)
 	doc := markdown.Parse(markdown.NormalizeNewlines(source), mdParser)
 	ast.WalkFunc(doc, func(node ast.Node, entering bool) ast.WalkStatus {
@@ -113,7 +122,7 @@ func headingText(heading *ast.Heading) string {
 		}
 		return ast.GoToNext
 	})
-	return strings.Join(strings.Fields(text.String()), " ")
+	return stdhtml.UnescapeString(strings.Join(strings.Fields(text.String()), " "))
 }
 
 func htmlLink(destination string) string {

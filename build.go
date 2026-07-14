@@ -13,6 +13,7 @@ type buildOptions struct {
 	ConfigPath    string
 	RequireConfig bool
 	AssetsDir     string
+	Addr          string
 }
 
 func defaultOptions() buildOptions {
@@ -22,6 +23,7 @@ func defaultOptions() buildOptions {
 		OutputDir:    "output",
 		ConfigPath:   "snoopy.json",
 		AssetsDir:    "assets",
+		Addr:         "127.0.0.1:8080",
 	}
 }
 
@@ -51,12 +53,12 @@ func build(opts buildOptions) error {
 	for _, p := range pages {
 		p.Pages = links
 		p.Site = site
-		p.CanonicalURL = canonicalURL(site.BaseURL, p.URL)
+		p.CanonicalURL = canonicalURL(site.BaseURL, p.path)
 		var buf bytes.Buffer
 		if err := tmpl.Execute(&buf, p); err != nil {
 			return fmt.Errorf("render page %s: %w", p.URL, err)
 		}
-		rendered = append(rendered, renderedPage{path: p.URL, html: buf.Bytes()})
+		rendered = append(rendered, renderedPage{path: p.path, html: buf.Bytes()})
 	}
 	return writeOutput(opts, rendered)
 }

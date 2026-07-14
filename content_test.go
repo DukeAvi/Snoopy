@@ -50,3 +50,21 @@ func TestPageTitleFallback(t *testing.T) {
 		t.Fatalf("got title %q", got)
 	}
 }
+
+func TestPageURLAndTitleEscaping(t *testing.T) {
+	p := markdownPage("notes/this & that.md", []byte("# Tea &amp; toast"))
+	if p.URL != "notes/this%20&%20that.html" || p.Title != "Tea & toast" {
+		t.Fatalf("unexpected page: %+v", p)
+	}
+}
+
+func TestContentMustContainMarkdown(t *testing.T) {
+	if _, err := readPages(t.TempDir()); err == nil {
+		t.Fatal("expected empty content to fail")
+	}
+	path := filepath.Join(t.TempDir(), "index.md")
+	writeFile(t, path, "# Hello")
+	if _, err := readPages(path); err == nil {
+		t.Fatal("expected a file used as content directory to fail")
+	}
+}

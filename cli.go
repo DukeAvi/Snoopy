@@ -17,7 +17,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 	switch command {
 	case "help":
-		fmt.Fprintln(stdout, "Usage: snoopy [build] [flags]\n       snoopy init <directory>\nRun snoopy build -help for options.")
+		fmt.Fprintln(stdout, "Usage: snoopy [build] [flags]\n       snoopy init <directory>\n       snoopy serve [flags]\nRun snoopy build -help for options.")
 		return nil
 	case "init":
 		flags := flag.NewFlagSet("init", flag.ContinueOnError)
@@ -36,7 +36,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		}
 		fmt.Fprintf(stdout, "Created %s. Next: snoopy build -root %s\n", flags.Arg(0), flags.Arg(0))
 		return nil
-	case "build":
+	case "build", "serve":
 	default:
 		return fmt.Errorf("unknown command %q; try snoopy help", command)
 	}
@@ -46,6 +46,9 @@ func run(args []string, stdout, stderr io.Writer) error {
 	}
 	if err != nil {
 		return err
+	}
+	if command == "serve" {
+		return serve(opts, stdout)
 	}
 	if err := build(opts); err != nil {
 		return err
@@ -64,6 +67,7 @@ func parseBuildOptions(args []string, stderr io.Writer) (buildOptions, error) {
 	flags.StringVar(&opts.OutputDir, "output", opts.OutputDir, "output directory, relative to root")
 	flags.StringVar(&opts.ConfigPath, "config", opts.ConfigPath, "site JSON, relative to root (optional by default)")
 	flags.StringVar(&opts.AssetsDir, "assets", opts.AssetsDir, "static files, copied to output/assets")
+	flags.StringVar(&opts.Addr, "addr", opts.Addr, "preview listen address (serve only)")
 	if err := flags.Parse(args); err != nil {
 		return opts, err
 	}

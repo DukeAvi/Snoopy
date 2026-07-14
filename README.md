@@ -12,6 +12,7 @@ pipeline circus required.
 - Site metadata and optional canonical URLs from a small JSON file.
 - Static assets and fresh output on every successful rebuild.
 - An embedded starter site that also works from an installed binary.
+- A local preview server on `127.0.0.1:8080`.
 
 Paths are configurable, and failed builds report an error without a stack trace.
 
@@ -26,9 +27,10 @@ git clone https://github.com/DukeAvi/snoopy.git
 cd snoopy
 go run . init my-site
 go run . build -root my-site
+go run . serve -root my-site
 ```
 
-Open `my-site/output/index.html` in a browser. Go downloads the Markdown dependency
+Visit `http://127.0.0.1:8080`. Go downloads the Markdown dependency
 on the first run. The local `my-site/` sandbox stays out of Git.
 
 To install the command from this checkout:
@@ -50,6 +52,7 @@ Its content, config, template, and assets are embedded in the binary.
 ```sh
 go run . build -root ../my-site
 go run . build -content notes -template templates/default.html -output public
+go run . serve -root my-site -addr 127.0.0.1:9090
 go run . help
 go run . build -help
 ```
@@ -57,10 +60,17 @@ go run . build -help
 Paths are relative to `-root` (the current directory by default); absolute paths
 also work. Keep output separate from your content and templates.
 
+`serve` builds once and starts a local preview. After editing, run `build` in
+another terminal and refresh your browser. File watching and live reload are
+still future projects. Stop the server with Ctrl+C.
+
 ## Project layout
 
 ```text
-main.go                 Markdown-to-HTML build
+main.go, cli.go         Entry point and commands
+build.go, content.go    Page discovery and rendering
+output.go              Assets and output replacement
+scaffold.go, serve.go   Starter and local preview
 snoopy.json             Site settings
 templates/default.html  Page wrapper
 starter/content/        Starter Markdown, embedded for init
@@ -129,12 +139,28 @@ Keep source files out of output: it belongs to the generator.
 go fmt ./...
 go vet ./...
 go test ./...
+go test -race ./...
+go build -o bin/snoopy .
 ```
+
+GitHub Actions checks formatting, vet, tests, and compilation on Linux and Windows.
+Tests use temporary directories and cover nested links, metadata, starter builds,
+asset collisions, output protection, and preview routes.
+
+## Publishing
+
+Run a build, then upload the **contents** of your site's output directory to a
+static host. Set `base_url` to the published URL if you want canonical links.
+No Go process is needed on the host. The `.snoopy-output` marker is only for
+local rebuilds and does not need to be deployed.
 
 ## Next up
 
-- A local preview server.
 - A default layout with a little more personality.
+- Watch mode, feeds, and whichever small problem needs solving next.
+
+There are no plugins, front matter, or automatic deploys yet. Snoopy keeps the
+starting point small enough to understand and change.
 
 ## Contributing
 
