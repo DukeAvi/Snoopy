@@ -1,24 +1,32 @@
-# Small pages. Big plans.
+# Snoopy, so far.
 
-A little corner of the internet for things you make, things you learn, and ideas
-that need somewhere to live.
+I'm building a static site generator in Go. I wanted a project I'd actually use,
+and making something for my own site felt like a good place to learn.
 
-## One file is a good beginning
+## What it does
 
-This page started as `content/index.md`. Edit it, build again, and make yourself
-at home. No account, no database, no tiny monthly subscription.
+Snoopy reads Markdown, puts it through a Go template, and writes HTML. Pages can
+live in folders, links between them work, and images and stylesheets come along
+with the build. This site is the example that ships with it.
+
+The [first build notes](notes/first-build.md) cover how it got from one hardcoded
+page to this version. There's also a bit more about [why I'm making it](about.md).
+
+## Start with this page
+
+The words you're reading are in `content/index.md`. Change a paragraph, then run
+this from your site directory:
 
 ```sh
 snoopy build
 ```
 
-## A few things to try
+For another page, add a Markdown file to `content/` and give it a heading. It'll
+show up in the navigation on the next build. The title and description in
+`snoopy.json` are yours to change too.
 
-- Write a page in Markdown. Give it a title with `# Your title`.
-- Put a photo or a stylesheet in `assets/`.
-- Add your name and a description in `snoopy.json`.
-- Follow a link to [a first build note](notes/first-build.md).
+## What comes next
 
-> Start small. Make something you want to come back to.
-
-Curious about the little generator behind this page? [Meet Snoopy](about.md).
+I want to use Snoopy for a while and find out which parts need work. I've got
+ideas for features, but I'd like the next ones to grow out of actually writing
+and publishing with it.

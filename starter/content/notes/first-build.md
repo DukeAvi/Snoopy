@@ -1,28 +1,37 @@
-# A first build, and a few small lessons.
+# The first build
 
-Every site starts somewhere. This one starts with a folder, a few text files,
-and a compiler doing its best.
+The first version read `content/index.md`, rendered it with
+`templates/default.html`, and wrote `output/index.html`. All three paths were
+hardcoded. That was the whole generator.
 
-## The shortest version
+It was enough to check that the Markdown parser and Go templates worked
+together. The next job was making it useful for more than that one page.
+
+## Giving it somewhere to start
 
 ```sh
 snoopy init my-site
 snoopy build -root my-site
 ```
 
-Snoopy looks through `content/`, renders each Markdown file, and copies the static
-assets. Nested folders stay nested. A link to another `.md` page becomes a link
-to its `.html` output.
+The starter command copies a working site out of the binary. From there, the
+build walks through `content/` and gives each Markdown file its own HTML page.
+A link to `../index.md` becomes a link to `../index.html`, so the source files
+can use ordinary relative links.
 
-## Keep a good build around
+## Not losing the last good build
 
-A broken template is an ordinary part of learning. Snoopy finishes rendering in
-a temporary directory before replacing the last successful output. Fix the
-template and build again.
+A build can fail halfway through: a template might be broken, or a page and an
+asset might want the same output path. Snoopy renders into a temporary directory
+first and replaces the old output once everything is ready.
 
-## A note for future me
+It also checks that the output folder belongs to Snoopy before replacing it.
+Pointing a flag at the wrong folder shouldn't cost me the files inside it.
 
-The best next feature is probably the one that solves a problem I actually have.
-Until then, a small, understandable tool is a perfectly good place to start.
+## What still needs doing
 
-[Back home](../index.md) · [How it works](../about.md)
+The local server builds once when it starts. For now, editing a page means
+running another build and refreshing the browser. File watching is still on
+the list.
+
+[Home](../index.md) · [Why Snoopy?](../about.md)

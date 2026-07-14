@@ -1,6 +1,6 @@
 {
   "title": "Snoopy",
-  "description": "Small pages. Big plans. A little corner of the internet, made by hand.",
+  "description": "My attempt at a static site generator, and the Go I'm learning along the way.",
   "author": "",
   "language": "en",
   "base_url": ""

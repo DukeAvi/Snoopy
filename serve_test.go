@@ -30,8 +30,8 @@ func TestPreview(t *testing.T) {
 		status int
 		text   string
 	}{
-		{"/", 200, "Small pages"},
-		{"/notes/first-build.html", 200, "first build"},
+		{"/", 200, `<article class="prose">`},
+		{"/notes/first-build.html", 200, `<article class="prose">`},
 		{"/assets/site.css", 200, "body"},
 		{"/missing.html", 404, ""},
 		{"/.snoopy-output", 404, ""},

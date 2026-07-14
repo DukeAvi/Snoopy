@@ -20,7 +20,7 @@ type siteConfig struct {
 }
 
 func loadSite(path string, required bool) (siteConfig, error) {
-	site := siteConfig{Title: "Snoopy", Description: "A small corner of the internet.", Language: "en"}
+	site := siteConfig{Title: "Snoopy", Description: "A static site generator in Go.", Language: "en"}
 	if path == "" {
 		return site, nil
 	}

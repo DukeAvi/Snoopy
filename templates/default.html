@@ -4,11 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="{{.Site.Description}}">
+    <meta name="theme-color" content="#f8f4eb">
     <title>{{.Title}}{{if ne .Title .Site.Title}} · {{.Site.Title}}{{end}}</title>
     {{if .CanonicalURL}}<link rel="canonical" href="{{.CanonicalURL}}">{{end}}
+    <link rel="icon" href="{{.Root}}assets/snoopy.png" type="image/png">
     <link rel="stylesheet" href="{{.Root}}assets/site.css">
 </head>
-<body>
-    {{.Content}}
+<body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="{{.Root}}index.html" aria-label="{{.Site.Title}} home">
+                <img src="{{.Root}}assets/snoopy.png" alt="" width="42" height="42">
+                <span>{{.Site.Title}}</span>
+            </a>
+            <a class="header-link" href="#site-pages">Browse pages <span aria-hidden="true">↙</span></a>
+        </header>
+
+        <div class="page-layout {{if eq .URL "index.html"}}is-home{{end}}">
+            <aside class="site-sidebar">
+                <p class="eyebrow">Pages</p>
+                <p class="site-description">{{.Site.Description}}</p>
+                <nav id="site-pages" class="page-nav" aria-label="Pages" tabindex="-1">
+                    {{range .Pages}}{{if eq .URL "index.html"}}
+                    <a href="{{$.Root}}{{.URL}}"{{if eq .URL $.URL}} aria-current="page"{{end}}>
+                        <span class="nav-label">Home</span><span class="nav-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    {{end}}{{end}}
+                    {{range .Pages}}{{if ne .URL "index.html"}}
+                    <a href="{{$.Root}}{{.URL}}"{{if eq .URL $.URL}} aria-current="page"{{end}}>
+                        <span class="nav-label">{{.Title}}</span><span class="nav-arrow" aria-hidden="true">↗</span>
+                    </a>
+                    {{end}}{{end}}
+                </nav>
+            </aside>
+
+            <main id="main" class="main-content" tabindex="-1">
+                {{if eq .URL "index.html"}}
+                <div class="page-kicker">
+                    <span class="eyebrow">A Go project in progress</span>
+                    <span class="kicker-line" aria-hidden="true"></span>
+                </div>
+                {{end}}
+                <article class="prose">{{.Content}}</article>
+            </main>
+        </div>
+
+        <footer class="site-footer">
+            <p>{{if .Site.Author}}By {{.Site.Author}}.{{end}} <a href="https://github.com/DukeAvi/snoopy">Snoopy on GitHub <span aria-hidden="true">↗</span></a></p>
+            <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+        </footer>
+    </div>
 </body>
 </html>

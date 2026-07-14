@@ -1,9 +1,13 @@
-# A small generator, on purpose.
+# Why Snoopy?
 
-Snoopy turns Markdown files into a static site. It's a hobby project in Go,
-built one small step at a time.
+I wanted to learn Go by building something I could come back to. A site generator
+gives me a reason to work with files, templates, and HTTP, and something useful
+to show for it when those pieces fit together.
 
-## The moving parts
+I'd also like to use it for my own site. That gives me a fairly practical test
+for the project: how much work does it take to write a page and put it online?
+
+## Where the files go
 
 | You write | Snoopy makes |
 | --- | --- |
@@ -11,15 +15,14 @@ built one small step at a time.
 | `content/notes/hello.md` | `output/notes/hello.html` |
 | `assets/site.css` | `output/assets/site.css` |
 
-The page wrapper is a Go HTML template. The content is Markdown. Everything in
-`output/` is ready for any host that serves static files.
+The layout lives in `templates/default.html`, and the site settings are in
+`snoopy.json`. After a build, the files in `output/` can go to a static host.
 
-## Make it yours
+## Still figuring it out
 
-Change the title, description, language, and author in `snoopy.json`. Then replace
-these starter pages with whatever you're excited to share.
+This is an early version. The preview server works, but it doesn't watch for
+edits yet. There's no front matter or plugin system either. I'd like to get a
+feel for using what's here before deciding how those should fit.
 
-The goal is a useful starting point with room for the interesting bits you want
-to add yourself.
-
-[Back to the beginning](index.md)
+I've kept the [build notes](notes/first-build.md) with the example site so there's
+some context for the choices in the code.

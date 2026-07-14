@@ -1,18 +1,19 @@
 # Snoopy
 
-A small static site generator in Go. Markdown goes in, HTML comes out. No build
-pipeline circus required.
+A static site generator I'm building while learning Go. It turns Markdown into
+HTML, and I want to use it for my own site as it develops.
 
 ## What works today
 
 - Markdown rendering, including tables, fenced code, and heading IDs.
-- An HTML template powered by Go's `html/template`.
+- Page templates using Go's `html/template`.
 - Static output you can host anywhere that serves files.
 - Nested Markdown pages, navigation data, and local `.md` links rewritten to `.html`.
 - Site metadata and optional canonical URLs from a small JSON file.
 - Static assets and fresh output on every successful rebuild.
 - An embedded starter site that also works from an installed binary.
 - A local preview server on `127.0.0.1:8080`.
+- A responsive default theme with page navigation and readable typography.
 
 Paths are configurable, and failed builds report an error without a stack trace.
 
@@ -31,7 +32,7 @@ go run . serve -root my-site
 ```
 
 Visit `http://127.0.0.1:8080`. Go downloads the Markdown dependency
-on the first run. The local `my-site/` sandbox stays out of Git.
+on the first run. The local `my-site/` directory is ignored by Git.
 
 To install the command from this checkout:
 
@@ -62,7 +63,7 @@ also work. Keep output separate from your content and templates.
 
 `serve` builds once and starts a local preview. After editing, run `build` in
 another terminal and refresh your browser. File watching and live reload are
-still future projects. Stop the server with Ctrl+C.
+not implemented yet. Stop the server with Ctrl+C.
 
 ## Project layout
 
@@ -86,7 +87,7 @@ Edit `snoopy.json` (or choose a file with `-config`):
 ```json
 {
   "title": "My notebook",
-  "description": "Things I make and things I learn.",
+  "description": "Notes on my projects and learning Go.",
   "author": "Your name",
   "language": "en",
   "base_url": "https://example.com/blog"
@@ -119,6 +120,11 @@ Edit `templates/default.html` to change the page wrapper:
 Use `{{$.Root}}{{.URL}}` inside a loop over `.Pages` for nested-page navigation.
 Content is trusted author input: embedded HTML is preserved, so only build
 Markdown you control.
+
+The default theme uses local assets and system fonts, with no JavaScript or
+external font requests. It includes active-page navigation, a skip link, visible
+keyboard focus, and a compact page menu on smaller screens. Change the colors
+at the top of `assets/site.css`, or replace the template entirely.
 
 ## Assets and output
 
@@ -156,13 +162,12 @@ local rebuilds and does not need to be deployed.
 
 ## Next up
 
-- A default layout with a little more personality.
-- Watch mode, feeds, and whichever small problem needs solving next.
+- File watching and live reload.
+- RSS feeds.
 
-There are no plugins, front matter, or automatic deploys yet. Snoopy keeps the
-starting point small enough to understand and change.
+Plugins, front matter, and automatic deployment are not implemented yet.
 
 ## Contributing
 
-Small, focused changes are welcome. Open an issue for a larger idea so we can
-talk through how it fits before adding another moving part.
+Bug reports and pull requests are welcome. For a larger change, open an issue
+first to discuss it.
