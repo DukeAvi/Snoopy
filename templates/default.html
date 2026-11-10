@@ -42,7 +42,7 @@
             <main id="main" class="main-content" tabindex="-1">
                 {{if eq .URL "index.html"}}
                 <div class="page-kicker">
-                    <span class="eyebrow">A Go project in progress</span>
+                    <span class="eyebrow project-label">a <img class="gopher-mark" src="{{.Root}}assets/gopher.svg" alt="Go" width="22" height="28"> project</span>
                     <span class="kicker-line" aria-hidden="true"></span>
                 </div>
                 {{end}}
@@ -51,7 +51,7 @@
         </div>
 
         <footer class="site-footer">
-            <p>{{if .Site.Author}}By {{.Site.Author}}.{{end}} <a href="https://github.com/DukeAvi/snoopy">Snoopy on GitHub <span aria-hidden="true">↗</span></a></p>
+            <p>{{if .Site.Author}}By {{.Site.Author}}.{{end}} <a href="https://github.com/DukeAvi/snoopy">Snoopy on GitHub <span aria-hidden="true">↗</span></a>{{if eq .URL "index.html"}}<span class="gopher-credit"><a href="https://go.dev/blog/gopher">Go gopher</a> by <a href="https://reneefrench.blogspot.com/">Renee French</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</span>{{end}}</p>
             <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
         </footer>
     </div>

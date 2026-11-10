@@ -26,6 +26,5 @@ show up in the navigation on the next build. The title and description in
 
 ## What comes next
 
-I want to use Snoopy for a while and find out which parts need work. I've got
-ideas for features, but I'd like the next ones to grow out of actually writing
-and publishing with it.
+I'll keep writing pages and fussing over the details. There's usually one more
+thing I want to try before I close the editor.

@@ -1,0 +1,7 @@
+Go gopher artwork by Renee French.
+Source: https://go.dev/images/gophers/blue.svg
+Original artwork; displayed at a smaller size without changes.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+The Go project's attribution and license statement:
+https://go.dev/blog/gopher

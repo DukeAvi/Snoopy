@@ -69,6 +69,8 @@ a:focus-visible, summary:focus-visible {
 .main-content { min-width: 0; padding-bottom: 56px; }
 .page-kicker { display: flex; align-items: center; gap: 18px; margin-bottom: 30px; }
 .page-kicker .eyebrow { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 10px; }
+.page-kicker .project-label { gap: 7px; text-transform: none; }
+.gopher-mark { width: 22px; height: 28px; object-fit: contain; }
 .kicker-line { flex: 1; height: 1px; background: var(--line); }
 .prose { max-width: 70ch; }
 .prose h1, .prose h2, .prose h3 { color: var(--ink); text-wrap: balance; }
@@ -102,6 +104,7 @@ a:focus-visible, summary:focus-visible {
 .site-footer { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 25px 0 30px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
 .site-footer p { margin: 0; }
 .site-footer p a { display: inline-block; }
+.gopher-credit { display: block; margin-top: 6px; }
 .site-footer a { text-decoration: none; }
 .skip-link { position: absolute; top: -100px; left: 16px; z-index: 10; padding: 8px 16px; background: var(--ink); color: white; }
 .skip-link:focus { top: 10px; }
