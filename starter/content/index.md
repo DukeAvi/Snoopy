@@ -1,7 +1,6 @@
 # Snoopy, so far.
 
-I'm building a static site generator in Go. I wanted a project I'd actually use,
-and making something for my own site felt like a good place to learn.
+Snoopy builds this site. I built Snoopy. I’m taking credit for both.
 
 ## What it does
 
