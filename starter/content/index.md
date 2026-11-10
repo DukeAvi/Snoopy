@@ -1,6 +1,7 @@
 # Snoopy, so far.
 
-Snoopy builds this site. I built Snoopy. I’m taking credit for both.
+Snoopy builds this site. I built Snoopy. 
+I’m taking credit for both.
 
 ## What it does
 
